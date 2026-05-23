@@ -1,0 +1,6 @@
+-- AlterEnum
+ALTER TYPE "Role" ADD VALUE 'OWNER';
+
+-- AlterTable
+ALTER TABLE "User" ALTER COLUMN "sportId" DROP NOT NULL,
+ALTER COLUMN "clubId" DROP NOT NULL;

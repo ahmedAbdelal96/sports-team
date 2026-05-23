@@ -1,0 +1,590 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/container-queries";
+@custom-variant dark (&:where(.dark &, [data-theme="dark"] &));
+
+@theme {
+  /* Beak Points */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+
+  /* Fonts */
+  --font-inter: "--font-inter";
+  --font-lexend: "--font-lexend";
+  --font-nunito_sans: "--font-nunito-sans";
+
+  /* Colors */
+  --color-gray-0: rgb(var(--gray-0));
+  --color-gray-50: rgb(var(--gray-50));
+  --color-gray-100: rgb(var(--gray-100));
+  --color-gray-200: rgb(var(--gray-200));
+  --color-gray-300: rgb(var(--gray-300));
+  --color-gray-400: rgb(var(--gray-400));
+  --color-gray-500: rgb(var(--gray-500));
+  --color-gray-600: rgb(var(--gray-600));
+  --color-gray-700: rgb(var(--gray-700));
+  --color-gray-800: rgb(var(--gray-800));
+  --color-gray-900: rgb(var(--gray-900));
+  --color-gray-1000: rgb(var(--gray-1000));
+  --color-border: rgb(var(--gray-200));
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-muted: rgb(var(--muted));
+  --color-primary: rgb(var(--primary-default));
+  --color-primary-lighter: rgb(var(--primary-lighter));
+  --color-primary-dark: rgb(var(--primary-dark));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-secondary: rgb(var(--secondary-default));
+  --color-secondary-lighter: rgb(var(--secondary-lighter));
+  --color-secondary-dark: rgb(var(--secondary-dark));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-red: rgb(var(--red-default));
+  --color-red-lighter: rgb(var(--red-lighter));
+  --color-red-dark: rgb(var(--red-dark));
+  --color-orange: rgb(var(--orange-default));
+  --color-orange-lighter: rgb(var(--orange-lighter));
+  --color-orange-dark: rgb(var(--orange-dark));
+  --color-blue: rgb(var(--blue-default));
+  --color-blue-lighter: rgb(var(--blue-lighter));
+  --color-blue-dark: rgb(var(--blue-dark));
+  --color-green: rgb(var(--green-default));
+  --color-green-lighter: rgb(var(--green-lighter));
+  --color-green-dark: rgb(var(--green-dark));
+  --color-popover: rgb(var(--gray-0));
+  --color-popover-foreground: rgb(var(--gray-1000));
+  --color-destructive: rgb(var(--red-default));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+
+  /* Animations */
+  --animate-blink: "blink 1.4s infinite both;";
+  --animate-scale-up: "scaleUp 500ms infinite alternate";
+  --animate-spin-slow: "spin 4s linear infinite";
+  --animate-popup: "popup 500ms var(--popup-delay, 0ms) linear 1";
+  --animate-skeleton: "skeletonWave 1.6s linear 0.5s infinite";
+  --animate-spinner-ease-spin: "spinnerSpin 0.8s ease infinite";
+  --animate-spinner-linear-spin: "spinnerSpin 0.8s linear infinite";
+
+  /* Background Image */
+  --background-skeleton: linear-gradient(
+    90deg,
+    transparent,
+    #ecebeb,
+    transparent
+  );
+  --background-skeleton-dark: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+
+  --shadow-profile-pic: 0px 2px 4px -2px rgba(0, 0, 0, 0.1),
+    0px 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  @keyframes blink {
+    0% {
+      opacity: 0.2;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes scaleUp {
+    0% {
+      transform: scale(0);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes popup {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      transform: scale(1.3);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes skeletonWave {
+    0% {
+      transform: translateX(-100%);
+    }
+    50% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes spinnerSpin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    @apply border-gray-300 dark:border-gray-200;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@utility shadow-profile-pic {
+  box-shadow: var(--shadow-profile-pic);
+}
+
+@utility grid-cols-18 {
+  grid-template-columns: var(--grid-cols-18);
+}
+
+@utility fill-opacity-10 {
+  fill-opacity: 0.1;
+}
+
+@utility fill-opacity-20 {
+  fill-opacity: 0.2;
+}
+
+@utility fill-opacity-30 {
+  fill-opacity: 0.3;
+}
+
+@utility fill-opacity-60 {
+  fill-opacity: 0.6;
+}
+
+@utility animation-delay-200 {
+  /* animation delay required for the Loader component */
+  animation-delay: 200ms;
+}
+
+@utility animation-delay-500 {
+  animation-delay: 500ms;
+}
+
+@utility animation-delay-700 {
+  animation-delay: 700ms;
+}
+
+@utility password-dot {
+  /* this utility class required for the PinCode component */
+  -webkit-text-security: disc;
+  -moz-text-security: circle;
+  text-security: circle;
+}
+
+@utility card-shadow {
+  /* experimental */
+  box-shadow: 0px 1px 0 rgba(0, 0, 0, 0.02), 0px 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+@utility calendar-scroll {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 8px;
+    scrollbar-width: thin;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+  &::-webkit-scrollbar-track:hover {
+    background: var(--muted);
+  }
+
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #dadce0;
+    border-radius: 6px;
+    cursor: grab;
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #bdc1c6;
+  }
+
+  /* Handle on active */
+  &::-webkit-scrollbar-thumb:active {
+    cursor: grabbing;
+  }
+}
+
+@layer base {
+  /* default theme */
+  :root {
+    /*
+      - gray/natural colors for texts, borders and disabled elements.
+      - If required we can use as background too.
+    */
+    /* For rgb(255 255 255 / <alpha-value>) = #ffffff */
+    --gray-0: 255 255 255 !important;
+    /* For rgb(250 250 250 / <alpha-value>) = #fafafa */
+    --gray-50: 250 250 250 !important;
+    /* For rgb(241 241 241 / <alpha-value>) = #f1f1f1 */
+    --gray-100: 241 241 241 !important;
+    /* For rgb(227 227 227 / <alpha-value>) = #e3e3e3 */
+    --gray-200: 227 227 227 !important;
+    /* For rgb(223 223 223 / <alpha-value>) = #dfdfdf */
+    --gray-300: 223 223 223 !important;
+    /* For rgb(146 146 146 / <alpha-value>) = #929292 */
+    --gray-400: 146 146 146 !important;
+    /* For rgb(102 102 102 / <alpha-value>) = #666666 */
+    --gray-500: 102 102 102 !important;
+    /* For rgb(72 72 72 / <alpha-value>) = #484848 */
+    --gray-600: 72 72 72 !important;
+    /* For rgb(51 51 51 / <alpha-value>) = #333333 */
+    --gray-700: 51 51 51 !important;
+    /* For rgb(34 34 34 / <alpha-value>) = #222222 */
+    --gray-800: 34 34 34 !important;
+    /* For rgb(17 17 17 / <alpha-value>) = #111111 */
+    --gray-900: 17 17 17 !important;
+    /* For rgb(0 0 0 / <alpha-value>) = #000000 */
+    --gray-1000: 0 0 0 !important;
+
+    /* body style */
+    --background: 255 255 255 !important; /* #ffffff */
+    --foreground: 72 72 72 !important; /* #484848 */
+    --muted: 227 227 227 !important; /* #e3e3e3 */
+    --muted-foreground: 146 146 146 !important; /* #929292 */
+
+    /* ----------------------------------- */
+    /* primary/brand colors */
+    /* ----------------------------------- */
+    --primary-lighter: 227 227 227 !important; /* #e3e3e3 */
+    --primary-default: 56 114 250 !important; /* #111111 */
+    --primary-dark: 0 0 0 !important; /* #000000 */
+    --primary-foreground: 255 255 255 !important; /* #ffffff */
+
+    /* ----------------------------------- */
+    /* secondary colors */
+    /* ----------------------------------- */
+    --secondary-lighter: 221 227 255 !important; /* #dde3ff */
+    --secondary-default: 78 54 245 !important; /* #4e36f5 */
+    --secondary-dark: 67 42 216 !important; /* #432ad8 */
+    --secondary-foreground: 255 255 255 !important; /* #ffffff */
+
+    /* ----------------------------------- */
+    /* red/error colors */
+    /* ----------------------------------- */
+    --red-lighter: 247 212 214 !important; /* #f7d4d6 */
+    --red-default: 238 0 0 !important; /* #e00 */
+    --red-dark: 197 0 0 !important; /* #c50000 */
+
+    /* ----------------------------------- */
+    /* orange/warning colors */
+    /* ----------------------------------- */
+    --orange-lighter: 255 239 207 !important; /* #ffefcf */
+    --orange-default: 245 166 35 !important; /* #f5a623 */
+    --orange-dark: 171 87 10 !important; /* #ab570a */
+
+    /* ----------------------------------- */
+    /* blue/info colors */
+    /* ----------------------------------- */
+    --blue-lighter: 211 229 255 !important; /* #d3e5ff */
+    --blue-default: 0 112 243 !important; /* #0070f3 */
+    --blue-dark: 7 97 209 !important; /* #0761d1 */
+
+    /* ----------------------------------- */
+    /* green/success colors */
+    /* ----------------------------------- */
+    --green-lighter: 185 249 207 !important; /* #b9f9cf */
+    --green-default: 17 168 73 !important; /* #11a849 */
+    --green-dark: 17 132 60 !important; /* #11843c */
+  }
+
+  /* dark theme */
+  [data-theme="dark"] {
+    /*
+      - gray/natural color shades for texts, borders and disabled elements.
+      - If required we can use as background too.
+    */
+    /* For rgb(0 0 0 / <alpha-value>) = #000000  */
+    --gray-0: 0 0 0 !important;
+    /* For rgb(17 17 17 / <alpha-value>) = #111111 */
+    --gray-50: 17 17 17 !important;
+    /* For rgb(31 31 31 / <alpha-value>) = #1f1f1f */
+    --gray-100: 31 31 31 !important;
+    /* For rgb(51 51 51 / <alpha-value>) = #333333 */
+    --gray-200: 51 51 51 !important;
+    /* For rgb(72 72 72 / <alpha-value>) = #484848 */
+    --gray-300: 72 72 72 !important;
+    /* For rgb(102 102 102 / <alpha-value>) = #666666 */
+    --gray-400: 102 102 102 !important;
+    /* For rgb(146 146 146 / <alpha-value>) = #929292 */
+    --gray-500: 146 146 146 !important;
+    /* For rgb(162 162 162 / <alpha-value>) = #a2a2a2 */
+    --gray-600: 162 162 162 !important;
+    /* For rgb(223 223 223 / <alpha-value>) = #dfdfdf */
+    --gray-700: 223 223 223 !important;
+    /* For rgb(226 226 226 / <alpha-value>) = #e2e2e2 */
+    --gray-800: 226 226 226 !important;
+    /* For rgb(241 241 241 / <alpha-value>) = #f1f1f1 */
+    --gray-900: 241 241 241 !important;
+    /* For rgb(255 255 255 / <alpha-value>) = #ffffff */
+    --gray-1000: 255 255 255 !important;
+
+    --background: 8 9 14 !important; /* #08090e */
+    --foreground: 223 223 223 !important; /* #dfdfdf */
+    --muted: 51 51 51 !important; /* #333333 */
+    --muted-foreground: 102 102 102 !important; /* #666666 */
+
+    /* ----------------------------------- */
+    /* primary/brand colors */
+    /* ----------------------------------- */
+    --primary-lighter: 227 227 227 !important; /* #222222 */
+    --primary-default: 56 114 250 !important; /* #f1f1f1 */
+    --primary-dark: 0 0 0 !important; /* #ffffff */
+    --primary-foreground: 0 0 0 !important; /* #000000 */
+
+    /* ----------------------------------- */
+    /* secondary colors */
+    /* ----------------------------------- */
+    --secondary-lighter: 31 22 90 !important; /* #1f165a */
+    --secondary-dark: 193 203 255 !important; /* #c1cbff */
+
+    /* ----------------------------------- */
+    /* red/error colors */
+    /* ----------------------------------- */
+    --red-lighter: 80 0 0 !important; /* #500000 */
+    --red-dark: 255 193 193 !important; /* #ffc1c1 */
+
+    /* ----------------------------------- */
+    /* orange/warning colors */
+    /* ----------------------------------- */
+    --orange-lighter: 68 29 4 !important; /* #441d04 */
+    --orange-dark: 252 234 139 !important; /* #fcea8b */
+
+    /* ----------------------------------- */
+    /* blue/info colors */
+    /* ----------------------------------- */
+    --blue-lighter: 13 51 94 !important; /* #0d335e */
+    --blue-dark: 181 233 255 !important; /* #b5e9ff */
+
+    /* ----------------------------------- */
+    /* green/success colors */
+    /* ----------------------------------- */
+    --green-lighter: 3 48 22 !important; /* #033016 */
+    --green-dark: 185 249 207 !important; /* #b9f9cf */
+
+    /* here you can customize other colors for dark theme if design required */
+  }
+
+  input::-ms-clear,
+  input::-ms-reveal {
+    @apply hidden;
+  }
+
+  /* base style */
+  html {
+    @apply h-full antialiased;
+  }
+
+  #player {
+    @apply dark:bg-gray-50;
+  }
+
+  body {
+    @apply flex min-h-full flex-col overflow-x-hidden text-sm text-gray-600 dark:bg-gray-50;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    @apply m-0 appearance-none;
+  }
+
+  input[type="checkbox"]:checked {
+    @apply bg-none;
+  }
+
+  /* typography style for the Text component */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-lexend font-bold text-gray-900 dark:text-gray-700;
+  }
+
+  h1 {
+    @apply text-3xl 2xl:text-[32px] 4xl:text-4xl dark:text-gray-800;
+  }
+
+  h2 {
+    @apply text-2xl 2xl:text-[26px] 4xl:text-3xl dark:text-gray-800;
+  }
+
+  h3 {
+    @apply text-xl 2xl:text-[22px] 4xl:text-2xl;
+  }
+
+  h4 {
+    @apply text-lg 2xl:xl:text-xl;
+  }
+
+  h5 {
+    @apply text-base 2xl:text-lg;
+  }
+
+  h6 {
+    @apply text-sm 2xl:text-base;
+  }
+
+  q {
+    @apply text-lg;
+  }
+
+  /* .no-scrollbar {
+    -ms-overflow-style: none; 
+    scrollbar-width: none; 
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  } */
+
+  /* ................................................... */
+  /* Google Map Styles */
+  /* ................................................... */
+
+  /* .gmnoprint {
+  @apply hidden;
+} */
+  div[style="z-index: 1000001;"],
+  .gm-style-cc {
+    @apply hidden;
+  }
+
+  .pac-container {
+    @apply mt-4 rounded-lg border-t-0 z-100000000!;
+  }
+
+  .pac-container:after {
+    content: none;
+  }
+
+  .pac-item {
+    @apply px-3 py-1.5 font-inter z-100000000!;
+  }
+
+  /* google location search auto complete  */
+  /* .pac-container {
+  @apply w-full rounded-lg border border-gray-100 shadow after:hidden;
+}
+.pac-item {
+  @apply cursor-pointer py-3 pl-3 text-sm font-normal text-gray-300;
+}
+.pac-matched {
+  @apply text-sm text-gray-900;
+}
+.pac-icon {
+  @apply mt-0;
+} */
+
+  /* checkout page payment card gradient  */
+  .card-gradient {
+    background-image: linear-gradient(120deg, #fff 45%, #f5f5f5);
+  }
+
+  #nprogress .bar {
+    @apply z-9999! bg-primary!;
+  }
+
+  .fc .fc-button-primary {
+    color: #ffffff;
+    background-color: #3abfc4 !important;
+    border-color: #3abfc4 !important;
+  }
+
+  .event-purple {
+    background-color: red !important;
+    border-color: red !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .event-pending {
+    background-color: #ffc107 !important;
+    border-color: #ffc107 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .event-confirmed {
+    background-color: #28a745 !important;
+    border-color: #28a745 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .event-cancelled {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .event-checked-in {
+    background-color: #007bff !important;
+    border-color: #007bff !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .event-checked-out {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .fc-event {
+    cursor: pointer; /* Change cursor to pointer when hovering over events */
+  }
+
+  .pac-container {
+    z-index: 100000050 !important; /* Ensure it appears above the dialog and map */
+  }
+}

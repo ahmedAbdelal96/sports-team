@@ -1,0 +1,34 @@
+import { LeftOrRight } from "@/data/left-right.enum";
+import { User } from "./user";
+
+export type Profile = {
+  id: string;
+  user: User;
+  passportNumber: string;
+  address: string;
+  arabicAddress: string;
+  civilNumberExpireDate: Date;
+  passportNumberStartDate: Date;
+  passportNumberExpireDate: Date;
+  tall: string;
+  weight: string;
+  tshirtNumber: string;
+  position: string;
+  birthLocation: string;
+  playerStatus: string;
+  dateLoanedFromClub: Date;
+  dateLoanedToClub: Date;
+  loanStartDate: Date;
+  loanEndDate: Date;
+  loanedToClub: string;
+  loanedFromClub: string;
+  clubJoinDate: Date;
+  previousClub: string;
+  leftOrRight: LeftOrRight;
+  civilNumberFiles: string[];
+  loanContractFiles: string[];
+  birthCertificateFiles: string[];
+  passportFiles: string[];
+  createdAt?: Date;
+  updatedAt?: Date;
+};

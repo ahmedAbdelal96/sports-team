@@ -1,0 +1,589 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Sport {
+  id         String   @id @default(cuid())
+  name       String   @unique
+  arabicName String?  @unique
+  logo       String?
+  clubs      Club[]   @relation("clubs_sports")
+  teams      Team[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+}
+
+model Season {
+  id               String               @id @default(cuid())
+  name             String               @unique
+  startDate        DateTime
+  endDate          DateTime
+  attendances      Attendance[]
+  penalties        Penalty[]
+  injuries         Injury[]
+  timeTables       TimeTable[]
+  trainingSessions TrainingSession[]
+  camps            Camp[]
+  regulations      RegulationsAndLaws[]
+  fitnessSchedules FitnessSchedule[]
+  matches          Match[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @default(now()) @updatedAt
+  Contract         Contract[]
+  League           League[]
+}
+
+model Club {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  arabicName     String?  @unique
+  country        String?
+  location       String?
+  arabicLocation String?
+  logo           String?
+  halls          Hall[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+  teams          Team[]
+  sports         Sport[]  @relation("clubs_sports")
+}
+
+model Team {
+  id                String               @id @default(cuid())
+  subscriptionStart DateTime
+  subscriptionEnd   DateTime
+  name              String
+  arabicName        String?
+  logo              String?
+  clubId            String
+  club              Club                 @relation(fields: [clubId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sportId           String
+  sport             Sport                @relation(fields: [sportId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  users             User[]
+  trainingSessions  TrainingSession[]
+  camps             Camp[]
+  timeTables        TimeTable[]
+  regulations       RegulationsAndLaws[]
+  fitnessSchedules  FitnessSchedule[]
+  matches           Match[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @default(now()) @updatedAt
+  Attendance        Attendance[]
+  Contract          Contract[]
+  leagues           League[]
+  penalties         Penalty[]
+  injuries          Injury[]
+
+  @@unique([clubId, name])
+}
+
+model User {
+  id                String             @id @default(cuid())
+  name              String
+  arabicName        String?
+  roleId            String
+  role              Role               @relation(fields: [roleId], references: [id])
+  email             String             @unique
+  civilNumber       String             @unique
+  nationality       String
+  birthDate         DateTime?
+  gender            Gender
+  password          String
+  avatar            String?
+  phone             String?            @unique
+  tempPassword      Boolean            @default(true)
+  FCMToken          String?
+  teams             Team[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
+  forgotToken       ForgotToken[]
+  penalties         Penalty[]
+  injuries          Injury[]
+  certificates      Certificates[]
+  contracts         Contract[]
+  attendanceQRCodes AttendanceQRCode[]
+  profile           Profile?
+  attendance        AttendanceOnUser[]
+  issuedPenalties   Penalty[]          @relation("IssuedPenalties")
+  fitnessSchedules  FitnessSchedule[]
+  notifications     Notification[]
+  mainPlayers       Match[]            @relation("mainPlayers")
+  subPlayers        Match[]            @relation("subPlayers")
+  administratives   Match[]            @relation("administratives")
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String
+  arabicName  String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
+  users       User[]
+  permissions Permission[] @relation("PermissionToRole")
+
+  @@unique([name])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String?  @unique
+  name        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  privateRole Boolean  @default(false)
+  category    String   @default("")
+  tooltip     String?
+  roles       Role[]   @relation("PermissionToRole")
+}
+
+model Profile {
+  id                       String        @id @default(cuid())
+  userId                   String        @unique
+  passportNumber           String?
+  address                  String?
+  arabicAddress            String?
+  civilNumberExpireDate    DateTime?
+  passportNumberStartDate  DateTime?
+  passportNumberExpireDate DateTime?
+  tall                     String?
+  weight                   String?
+  tshirtNumber             String?
+  position                 String?
+  birthLocation            String?
+  playerStatus             PlayerStatus?
+  dateLoanedFromClub       DateTime?
+  dateLoanedToClub         DateTime?
+  loanStartDate            DateTime?
+  loanEndDate              DateTime?
+  loanedToClub             String?
+  loanedFromClub           String?
+  clubJoinDate             DateTime?
+  previousClub             String?
+  leftOrRight              leftOrRight?
+  birthCertificateFiles    String[]
+  passportFiles            String[]
+  civilNumberFiles         String[]
+  loanContractFiles        String[]
+  user                     User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @default(now()) @updatedAt
+}
+
+model ForgotToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  token      String
+  expiryDate DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+}
+
+model Hall {
+  id               String            @id @default(cuid())
+  name             String
+  location         String?
+  images           String[]
+  trainingSessions TrainingSession[]
+  clubId           String
+  club             Club              @relation(fields: [clubId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt
+  matches          Match[]
+
+  @@unique([clubId, name])
+}
+
+model Penalty {
+  id             String      @id @default(cuid())
+  penaltyNumber  String?
+  playground     String?
+  reason         String
+  resolutionDate DateTime
+  fromDate       DateTime?
+  toDate         DateTime?
+  penaltyType    PenaltyType
+  fineAmount     Int?        @default(0)
+  documents      String[]
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId         String
+  team           Team        @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  issuedById     String
+  issuedBy       User        @relation(name: "IssuedPenalties", fields: [issuedById], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  season         Season      @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId       String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @default(now()) @updatedAt
+  matchId        String?
+  match          Match?      @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model Injury {
+  id                String           @id @default(cuid())
+  injuryNumber      String?
+  reason            String?
+  treatmentDuration String?
+  treatmentCost     Int?
+  fromDate          DateTime
+  toDate            DateTime
+  documents         String[]
+  severity          Severity
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  season            Season           @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId          String
+  teamId            String
+  team              Team             @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @default(now()) @updatedAt
+  trainingSessionId String?
+  trainingSession   TrainingSession? @relation(fields: [trainingSessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  matchId           String?
+  match             Match?           @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  campId            String?
+  camp              Camp?            @relation(fields: [campId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fitnessScheduleId String?
+  fitnessSchedule   FitnessSchedule? @relation(fields: [fitnessScheduleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model TimeTable {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  startDate   DateTime
+  documents   String[]
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId      String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model Camp {
+  id            String          @id @default(cuid())
+  name          String?
+  arabicName    String?
+  description   String?
+  location      String
+  startDate     DateTime
+  endDate       DateTime
+  documents     String[]
+  campTrainings CampTrainings[]
+  season        Season          @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId      String
+  team          Team            @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId        String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @default(now()) @updatedAt
+  attendances   Attendance[]
+  injuries      Injury[]
+}
+
+model CampTrainings {
+  id          String   @id @default(cuid())
+  name        String?
+  description String?
+  startDate   DateTime
+  duration    Float    @default(0)
+  campId      String
+  camp        Camp     @relation(fields: [campId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model League {
+  id         String    @id @default(cuid())
+  seasonId   String
+  season     Season    @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId     String
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  name       String?
+  arabicName String?
+  location   String?
+  startDate  DateTime?
+  endDate    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now()) @updatedAt
+
+  matches Match[]
+}
+
+model Match {
+  id              String       @id @default(cuid())
+  name            String?
+  arabicName      String?
+  date            DateTime
+  matchLocation   String?
+  hallId          String?
+  hall            Hall?        @relation(fields: [hallId], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  opponent        String
+  resultType      String?
+  score           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+  season          Season       @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId        String
+  team            Team?        @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId          String?
+  attendances     Attendance[]
+  penalties       Penalty[]
+  injuries        Injury[]
+  leagueId        String?
+  league          League?      @relation(fields: [leagueId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  mainPlayers     User[]       @relation("mainPlayers")
+  subPlayers      User[]       @relation("subPlayers")
+  administratives User[]       @relation("administratives")
+  documents       String[]
+}
+
+model TrainingSession {
+  id          String        @id @default(cuid())
+  name        String?
+  description String?
+  duration    Int?
+  status      SessionStatus @default(SCHEDULED)
+  startDate   DateTime
+  endDate     DateTime
+  hallId      String
+  hall        Hall          @relation(fields: [hallId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  team        Team          @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId      String
+  season      Season        @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId    String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
+  attendance  Attendance[]
+  injuries    Injury[]
+}
+
+model RegulationsAndLaws {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  documents   String[]
+  season      Season?  @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId    String?
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model FitnessSchedule {
+  id          String     @id @default(cuid())
+  name        String
+  description String
+  documents   String[]
+  startDate   DateTime
+  endDate     DateTime
+  weekDays    WeekDays[]
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @default(now()) @updatedAt
+  season      Season     @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId    String
+  team        Team       @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId      String
+  injuries    Injury[]
+}
+
+model Certificates {
+  id        String   @id @default(cuid())
+  name      String
+  details   String?
+  documents String[]
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Contract {
+  id               String            @id @default(cuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId           String
+  team             Team              @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seasonId         String
+  season           Season            @relation(fields: [seasonId], references: [id])
+  totalDues        Float
+  amountRecieved   Float             @default(0)
+  contractPayments ContractPayment[]
+  documents        String[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt
+}
+
+model ContractPayment {
+  id            String   @id @default(cuid())
+  amount        Float
+  paymentDate   DateTime
+  dateOfReceipt DateTime
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  documents     String[]
+  description   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model Attendance {
+  id                 String             @id @default(cuid())
+  teamId             String
+  team               Team               @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  matchId            String?
+  match              Match?             @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  trainingSessionId  String?
+  trainingSession    TrainingSession?   @relation(fields: [trainingSessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  campId             String?
+  camp               Camp?              @relation(fields: [campId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  users              AttendanceOnUser[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @default(now()) @updatedAt
+  season             Season?            @relation(fields: [seasonId], references: [id])
+  seasonId           String?
+  attendanceLocation String?
+  date               DateTime?
+  QRCodes            AttendanceQRCode[]
+}
+
+model AttendanceQRCode {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  attendanceId   String
+  attendance     Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  checkInQRCode  String
+  checkOutQRCode String
+  checkInUsed    Boolean    @default(false)
+  checkOutUsed   Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @default(now()) @updatedAt
+
+  @@index([attendanceId])
+}
+
+model AttendanceOnUser {
+  id           String           @id @default(cuid())
+  attendanceId String
+  userId       String
+  status       AttendanceStatus
+  checkInTime  DateTime?
+  checkOutTime DateTime?
+  attendance   Attendance       @relation(fields: [attendanceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([attendanceId, userId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  title     String
+  body      String
+  deepLink  String?
+  topic     String?
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  readOrNot Boolean   @default(false)
+  eventDate DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+}
+
+/////////////////////////////////////////////////////////////////
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  EXCUSED
+  ABSENT
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum PenaltyType {
+  SUSPENSIONS
+  WARNING
+  FINES
+}
+
+enum Severity {
+  MINOR
+  MODERATE
+  SEVERE
+}
+
+enum InjuryStatus {
+  Ongoing
+  Healed
+  UnderReview
+}
+
+enum WeekDays {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+enum ResultType {
+  WIN
+  LOSE
+  DRAW
+}
+
+enum AvailabilityStatus {
+  FREE
+  NOTFREE
+}
+
+enum HealthStatus {
+  ACTIVE
+  INJURED
+}
+
+enum SuspensionStatus {
+  SUSPENDED
+  NOTSUSPENDED
+}
+
+enum PlayerStatus {
+  AMATEUR
+  PROFESSIONAL
+  LOAN
+}
+
+enum leftOrRight {
+  LEFT
+  RIGHT
+}
+
+enum MatchLocation {
+  LOCAL
+  GLOBAL
+}

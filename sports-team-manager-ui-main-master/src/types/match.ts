@@ -1,0 +1,30 @@
+import { Hall } from "./hall";
+import { Injury } from "./injury";
+import { League } from "./league";
+import { Penalty } from "./penalty";
+import { Season } from "./season";
+import { Team } from "./team";
+import { User } from "./user";
+
+export type Match = {
+  id: string;
+  team: Team;
+  season: Season;
+  hall: Hall;
+  attendance: any[];
+  injuries: Injury[];
+  penalties: Penalty[];
+  league: League;
+  name: string;
+  arabicName: string;
+  date: Date;
+  opponent: string;
+  score: string;
+  resultType: string;
+  mainPlayers: User[];
+  subPlayers: User[];
+  administratives: User[];
+  documents: string[];
+  createdAt: Date;
+  updatedAt: Date;
+};

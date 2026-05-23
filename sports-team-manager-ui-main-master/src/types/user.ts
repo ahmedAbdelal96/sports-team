@@ -1,0 +1,40 @@
+import { Certificate } from "crypto";
+import { AttendanceQRCode } from "./attendanceQRCode";
+import { Club } from "./club";
+import { Contract } from "./contract";
+import { FitnessSchedule } from "./fitness-schedule";
+import { Injury } from "./injury";
+import { Penalty } from "./penalty";
+import { Profile } from "./profile";
+import { Role } from "./role";
+import { Team } from "./team";
+
+export type User = {
+  id: string;
+  name: string;
+  arabicName: string;
+  FCMToken: string;
+  role: Role;
+  email: string;
+  civilNumber: string;
+  birthDate: Date;
+  gender: string;
+  nationality: string;
+  avatar: string;
+  phone: string;
+  tempPassword: boolean;
+  club: Club;
+  teams: Team[];
+  //TODO: add types
+  penalties: Penalty[];
+  injuries: Injury[];
+  certificates: Certificate[];
+  contracts: Contract[];
+  attendanceQRCodes: AttendanceQRCode[];
+  profile: Profile;
+  issuedPenalties: Penalty[];
+  fitnessSchedules: FitnessSchedule[];
+  notifications: any;
+  createdAt: Date;
+  updatedAt: Date;
+};

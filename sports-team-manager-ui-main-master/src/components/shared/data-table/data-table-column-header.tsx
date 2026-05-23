@@ -1,0 +1,129 @@
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CaretSortIcon,
+  EyeNoneIcon,
+} from "@radix-ui/react-icons";
+import { type Column } from "@tanstack/react-table";
+
+import { useTranslation } from "@/app/i18n/client";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/utils/class-names";
+
+interface DataTableColumnHeaderProps<TData, TValue>
+  extends React.HTMLAttributes<HTMLDivElement> {
+  column: Column<TData, TValue>;
+  title: string;
+  lang: string;
+  icon?: React.ReactNode;
+}
+
+export function DataTableColumnHeader<TData, TValue>({
+  column,
+  title,
+  className,
+  lang,
+  icon,
+}: DataTableColumnHeaderProps<TData, TValue>) {
+  const { t } = useTranslation(lang, "table");
+  if (!column.getCanSort() && !column.getCanHide()) {
+    return (
+      <div
+        className={cn(
+          lang === "ar" ? "text-right" : "text-left",
+          "flex items-center gap-1",
+          className
+        )}
+      >
+        {icon}
+        {title}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("flex items-center space-x-2", className)}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            aria-label={
+              column.getIsSorted() === "desc"
+                ? "Sorted descending. Click to sort ascending."
+                : column.getIsSorted() === "asc"
+                ? "Sorted ascending. Click to sort descending."
+                : "Not sorted. Click to sort ascending."
+            }
+            variant="ghost"
+            size="sm"
+            className="-ml-3 h-8 data-[state=open]:bg-accent"
+          >
+            <span
+              className={cn(
+                lang === "ar" ? "text-right" : "text-left",
+                "flex items-center gap-1"
+              )}
+            >
+              {icon}
+              {title}
+            </span>
+            {column.getCanSort() && column.getIsSorted() === "desc" ? (
+              <ArrowDownIcon className="ml-2 size-4" aria-hidden="true" />
+            ) : column.getIsSorted() === "asc" ? (
+              <ArrowUpIcon className="ml-2 size-4" aria-hidden="true" />
+            ) : (
+              <CaretSortIcon className="ml-2 size-4" aria-hidden="true" />
+            )}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          {column.getCanSort() && (
+            <>
+              <DropdownMenuItem
+                aria-label="Sort ascending"
+                onClick={() => column.toggleSorting(false)}
+              >
+                <ArrowUpIcon
+                  className="mr-2 size-3.5 text-muted-foreground/70"
+                  aria-hidden="true"
+                />
+                {t("table-asc")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                aria-label="Sort descending"
+                onClick={() => column.toggleSorting(true)}
+              >
+                <ArrowDownIcon
+                  className="mr-2 size-3.5 text-muted-foreground/70"
+                  aria-hidden="true"
+                />
+                {t("table-desc")}
+              </DropdownMenuItem>
+            </>
+          )}
+          {column.getCanSort() && column.getCanHide() && (
+            <DropdownMenuSeparator />
+          )}
+          {column.getCanHide() && (
+            <DropdownMenuItem
+              aria-label="Hide column"
+              onClick={() => column.toggleVisibility(false)}
+            >
+              <EyeNoneIcon
+                className="mr-2 size-3.5 text-muted-foreground/70"
+                aria-hidden="true"
+              />
+              {t("table-hide")}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
